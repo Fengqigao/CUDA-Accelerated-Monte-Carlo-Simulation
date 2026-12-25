@@ -1,174 +1,187 @@
 # CUDA-Accelerated Monte Carlo Simulation
 
-A high-performance scientific computing framework integrating mathematical modeling, stochastic simulation, GPU parallel computing, and computational performance optimization.
+Scalable scientific computing for long-horizon stochastic systems, combining
+mathematical modeling, CUDA parallelism, memory optimization, and HPC deployment.
 
-## Overview
+This project models stochastic data center demand, renewable power, battery
+state dynamics, and grid operating costs over 30 days. It evaluates independent
+trajectories in parallel while preserving their sequential state evolution.
 
-This project develops a CUDA-accelerated Monte Carlo simulation framework for large-scale, long-horizon stochastic systems, with applications in microgrid operation and data center energy management.
+## Performance highlights
 
-The framework evaluates up to 100,000 independent stochastic scenarios over a 30-day simulation horizon, integrating renewable generation, battery energy storage, and variable data center workloads.
+**100,000 scenarios at the largest scale · 8,640 time steps per scenario ·
+864 million scenario-time steps**
 
-The project covers the complete computational workflow from mathematical modeling and numerical simulation to GPU parallelization, memory optimization, and performance benchmarking.
-
-## Mathematical and Stochastic Modeling
-
-- Mathematical modeling of dynamic energy systems
-- Stochastic data center workload modeling
-- Renewable generation and load modeling
-- Battery state-of-charge (SOC) dynamics
-- State-dependent charging and discharging constraints
-- Time-series numerical simulation
-- Operating cost modeling
-- Monte Carlo-based uncertainty analysis
-
-The mathematical formulation preserves temporal dependencies within each scenario while enabling parallel execution across independent scenarios.
-
-## Key Features
-
-- Large-scale Monte Carlo simulation
-- Scenario-level GPU parallelization
-- Sequential state-dependent numerical computation
-- Coalesced GPU memory access
-- CUDA constant memory utilization
-- Host-to-device data transfer optimization
-- CPU-GPU performance benchmarking
-- End-to-end computational bottleneck analysis
-
-## Computational Architecture
-
-Three computational implementations are developed and evaluated.
-
-### 1. Sequential CPU Baseline
-
-- Python-based numerical simulation
-- Sequential scenario and time-step computation
-- Reference implementation for performance evaluation
-
-### 2. Baseline CUDA Implementation
-
-- One GPU thread per independent stochastic scenario
-- Parallel execution across simulation scenarios
-- Sequential state evolution within each GPU thread
-- Time-major memory layout for coalesced memory access
-- CUDA constant memory for shared electricity price profiles
-
-### 3. Optimized CUDA Implementation
-
-- Precomputed net-load input
-- Reduced GPU global memory accesses
-- Reduced GPU memory allocation overhead
-- Optimized host-to-device data transfer
-- Improved end-to-end computational efficiency
-
-## Computational Workflow
-
-Mathematical Modeling
-    |
-Stochastic Scenario Generation
-    |
-Numerical Simulation
-    |
-GPU Parallelization
-    |
-Memory and Data Transfer Optimization
-    |
-Performance Benchmarking
-    |
-Computational Bottleneck Analysis
-
-## Experimental Setup
-
-| Parameter | Configuration |
-|---|---|
-| CPU Baseline | Intel Core i7-4510U |
-| GPU | NVIDIA A100-SXM4-80GB |
-| Computing Platform | SMU NVIDIA SuperPOD |
-| CUDA Toolkit | 12.8 |
-| Compiler Optimization | -O3 |
-| GPU Architecture | sm_80 |
-| Simulation Horizon | 30 days |
-| Time Resolution | 5 minutes |
-| Time Steps per Scenario | 8,640 |
-| Seasonal Datasets | 4 |
-| Maximum Total Scenarios | 100,000 |
-
-## Performance Results
-
-### End-to-End Performance
-
-| Implementation | Runtime |
-|---|---:|
-| Sequential Python CPU | 24,927.36 s |
-| Baseline CUDA | 224.63 s |
-| Optimized CUDA | 148.52 s |
-
-The CPU and CUDA implementations were evaluated on different hardware platforms. The CPU implementation serves as a sequential reference rather than a hardware-normalized comparison.
-
-### CUDA Optimization Results
+Historical measurements on the NVIDIA A100 research platform, as documented
+in the project manuscript and supplied CUDA logs:
 
 | Metric | Baseline CUDA | Optimized CUDA | Reduction |
 |---|---:|---:|---:|
-| End-to-End Runtime | 224.63 s | 148.52 s | 33.9% |
-| Kernel Runtime | 6.762 ms | 5.368 ms | 20.6% |
-| Host-to-Device Transfer | 384.27 ms | 99.55 ms | 74.1% |
+| Full-sweep wall-clock time | 224.63 s | 148.52 s | 33.9% |
+| Kernel time (25,000 scenarios/season, four-season mean) | 6.762 ms | 5.368 ms | 20.6% |
+| H2D transfer (same scale and mean) | 384.27 ms | 99.795 ms | 74.0% |
+| Large input array memory (same scale) | 3.456 GB | 0.864 GB | 75.0% (theoretical) |
 
-Kernel and memory transfer measurements are averaged across four seasonal datasets at 25,000 scenarios per season.
+The full five-point sweep totals 300,000 trajectories; 100,000 is the largest
+individual scale across four seasons. The **1.51× end-to-end speedup** compares
+the two CUDA implementations, not the Python reference. Source logs and parsed
+results are in [benchmarks/](benchmarks/README.md).
 
-### Key Achievements
+## Modeling and computing workflow
 
-- Successfully evaluated 100,000 stochastic simulation scenarios
-- Processed 864 million scenario-time steps
-- Achieved 1.51x end-to-end speedup over baseline CUDA
-- Achieved 1.26x kernel-level speedup at 25,000 scenarios per season
-- Reduced host-to-device transfer time by 74.1%
-- Reduced large GPU input arrays from four to one
+```mermaid
+flowchart LR
+    A["Renewable, price and workload inputs"] --> B["Mathematical and stochastic modeling"]
+    B --> C["30-day scenario generation"]
+    C --> D["Sequential Python reference"]
+    C --> E["Four-array CUDA baseline"]
+    C --> F["Net-load CUDA optimization"]
+    D --> G["Cost and performance analysis"]
+    E --> G
+    F --> G
+```
 
-## Performance Bottleneck Analysis
+- **Mathematical modeling:** state-dependent battery charge/discharge,
+  energy balance, power and state bounds, and grid operating cost.
+- **Stochastic modeling:** representative seasonal solar/wind profiles,
+  hourly prices, deterministic base loads, and Gaussian workload variability.
+- **Numerical simulation:** 5-minute time steps; 30-day state trajectories.
+- **Parallel architecture:** one GPU thread per scenario, one sequential
+  loop per thread. Time-major array layout coalesces accesses across scenarios.
+- **GPU optimization:** precompute net load on the host, transfer one array
+  instead of four, use constant memory for price, non-aliasing pointers,
+  and precompute loop-invariant coefficients and reciprocals.
+- **Performance engineering:** CUDA event timing, memory-transfer measurement,
+  aggregate cost checksums, and Slurm batch deployment.
 
-GPU acceleration significantly reduces the computational cost of numerical simulation.
+## Repository structure
 
-After accelerating the simulation kernel, the dominant computational bottleneck shifts to CPU-side stochastic scenario generation and data movement.
+```text
+cpu/                    Sequential Python reference
+cuda/baseline/          Original four-array CUDA approach
+cuda/optimized/         Original net-load CUDA approach
+cuda/benchmark_cli.hpp  Shared command-line and CSV interface
+data/                   Original three CSV inputs and source documentation
+benchmarks/             Historical raw logs and parsed CSV results
+scripts/                Slurm, demo input generator, historical log parser
+tests/                  CPU-side and host-side validation
+CMakeLists.txt          CUDA build configuration
+requirements.txt        Python dependencies
+```
 
-The results demonstrate the importance of optimizing the complete computational pipeline rather than focusing exclusively on GPU kernel execution.
+## Quick start
 
-## Technical Skills
+### 1. Data
 
-| Category | Skills |
-|---|---|
-| Mathematical Methods | Mathematical Modeling, Stochastic Modeling |
-| Numerical Methods | Monte Carlo Simulation, Numerical Simulation |
-| Programming | Python, CUDA |
-| High-Performance Computing | GPU Programming, Parallel Computing |
-| Computational Optimization | Memory Optimization, Data Transfer Optimization |
-| Performance Engineering | Benchmarking, Bottleneck Analysis |
-| System Modeling | Dynamic Systems, Time-Series Simulation |
+The supplied solar, wind, and electricity price inputs are included in `data/`;
+no additional data download is needed to run the research model.
 
-## Potential Applications
+- `data/solar.csv` — NREL NSRDB, 2024 Dallas solar data.
+- `data/wind.csv` — NREL Wind Toolkit, 2020 Dallas wind data.
+- `data/electricity_prices.csv` — ERCOT, April 17, 2026 prices.
 
-- High-Performance Computing (HPC)
-- Scientific and Engineering Computing
-- Large-Scale Stochastic Simulation
-- Industrial Digital Twins
-- Energy Systems Modeling
-- Green Cloud Computing
-- Data Center Energy Management
-- Computational Risk and Uncertainty Analysis
+See [data provenance and formats](data/README.md). The source CSVs are unchanged
+apart from their filenames. Their original terms apply; inclusion in this
+package is not a grant of redistribution rights.
 
-## Future Improvements
+### 2. CPU reference (Python 3.11/3.12)
 
-- Parallel CPU-side scenario generation
-- GPU-side stochastic data generation
-- Pinned host memory
-- Asynchronous memory transfers
-- Overlapping computation and communication
-- Multi-GPU execution
+```bash
+python -m pip install -r requirements.txt
+python cpu/monte_carlo_baseline.py
+```
 
-## Project Background
+The default is ten scenarios per season, 40 timed trajectories total.
+Use `--scenarios N` to select a different size or `--full-benchmark` to run
+the original five-point sweep. The full sequential Python sweep can take
+many hours.
 
-Graduate research project developed at Southern Methodist University (SMU).
+### 3. CUDA builds
+
+Requirements: NVIDIA GPU, compatible CUDA Toolkit and compiler. The
+original project used CUDA 12.8 and targeted an A100 (compute capability 8.0).
+From the repository root, using CMake 3.18 or newer:
+
+```bash
+cmake -S . -B build -DCMAKE_CUDA_ARCHITECTURES=80
+cmake --build build --parallel
+mkdir -p results
+./build/cuda_baseline --output results/cuda_baseline.csv
+./build/cuda_optimized --output results/cuda_optimized.csv
+```
+
+Alternatively, build directly with NVCC from the repository root:
+
+```bash
+mkdir -p build results
+nvcc -O3 -std=c++14 -arch=sm_80 cuda/baseline/microgrid_simulation.cu -o build/cuda_baseline
+nvcc -O3 -std=c++14 -arch=sm_80 cuda/optimized/microgrid_simulation.cu -o build/cuda_optimized
+```
+
+Use a GPU architecture appropriate to your hardware; Windows users may
+need the platform-specific executable path and compatible compiler setup.
+Both programs default to 10 scenarios per season, support `--scenarios N`
+(1–25,000) or `--full-benchmark`, and use the original 256-thread blocks.
+Run the full experiment with real input files:
+
+```bash
+./build/cuda_baseline --full-benchmark --output results/full_baseline.csv
+./build/cuda_optimized --full-benchmark --output results/full_optimized.csv
+```
+
+Use a GPU with sufficient memory; the baseline uses about 3.456 GB of
+large input arrays at the largest per-season batch alone. Additional
+allocations and runtime overhead also need space.
+
+### 4. HPC / Slurm
+
+Submit from the repository root after adapting module names and any
+partition/account settings required by your cluster:
+
+```bash
+sbatch scripts/run_microgrid.sbatch baseline
+sbatch scripts/run_microgrid.sbatch optimized --full-benchmark
+```
+
+Both commands use the included CSVs in `data/`. The script
+requests one GPU and compiles for A100 by default. Override job wall time
+if needed, and set GPU_ARCH to use a different supported architecture.
+
+## Evaluation and reproducibility
+
+- Both CUDA variants use the same model, input data and C++ RNG strategy.
+  The Python reference uses NumPy's legacy random stream; identical seed
+  values across languages do not imply identical trajectory samples.
+- Historical aggregate cost checksums agree to approximately 1e-10 relative
+  error across the 20 matched cases. This is not a proof of per-scenario
+  equivalence.
+- The Python reference includes repeated data loading within the timing
+  interval; the CUDA kernel timings do not. See
+  [benchmark definitions](benchmarks/README.md) for exact timing boundaries.
+- The archived CUDA logs are historical research results, not a new GPU
+  benchmark. New test runs write separate output CSVs.
+- Host and CPU smoke tests validate software paths but do not replace
+  a full CUDA build, GPU execution, or a replicated hardware benchmark.
 
 ## Contributors
 
-- Fengqi Gao
-- Jacob Fulcher
-- Harrison McGovern
+Fengqi Gao, Jacob Fulcher, and Harrison McGovern.
+
+Graduate project at Southern Methodist University. The original implementation
+and contributor attribution are preserved. No code or data license is granted
+by this package.
+
+## Host-only smoke tests
+
+On a system with Python dependencies and g++ (C++14), run:
+
+```bash
+python tests/smoke_test.py
+python tests/smoke_test.py --data-dir data
+```
+
+The first uses temporary synthetic inputs; the second uses the included
+research files. The test executes the Python reference at a tiny scale and
+compiles an extracted C++ host-only harness for each CUDA source. It checks
+that both host implementations construct byte-identical net-load arrays
+for the same input and RNG sequence. It does not run CUDA device code.
