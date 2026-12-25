@@ -1,0 +1,35 @@
+Compiling microgrid_simulation.cu...
+Compilation finished.
+
+Running CUDA microgrid simulation...
+---------------------------------------------------------------
+Running 30-day baseline CUDA microgrid simulation...
+T = 8640 steps
+---------------------------------------------------------------
+Season 0 | N =   5000 | Gen = 2382.53 ms | H2D = 16.31 ms | Kernel = 5.5140 ms | D2H = 0.0244 ms | Total = 689.62 ms | AvgKernel = 0.001103 ms/sim | Checksum = 46586089.7178
+Season 1 | N =   5000 | Gen = 2401.02 ms | H2D = 21.62 ms | Kernel = 5.5651 ms | D2H = 0.0279 ms | Total = 28.10 ms | AvgKernel = 0.001113 ms/sim | Checksum = 52287207.4346
+Season 2 | N =   5000 | Gen = 2378.76 ms | H2D = 16.53 ms | Kernel = 5.4584 ms | D2H = 0.0226 ms | Total = 22.81 ms | AvgKernel = 0.001092 ms/sim | Checksum = 44036466.8887
+Season 3 | N =   5000 | Gen = 2399.81 ms | H2D = 16.43 ms | Kernel = 5.4473 ms | D2H = 0.0279 ms | Total = 28.00 ms | AvgKernel = 0.001089 ms/sim | Checksum = 58419767.1738
+---------------------------------------------------------------
+Season 0 | N =  10000 | Gen = 4819.88 ms | H2D = 36.91 ms | Kernel = 5.5013 ms | D2H = 0.0359 ms | Total = 43.41 ms | AvgKernel = 0.000550 ms/sim | Checksum = 93174904.6074
+Season 1 | N =  10000 | Gen = 4806.85 ms | H2D = 36.25 ms | Kernel = 5.5885 ms | D2H = 0.0364 ms | Total = 42.87 ms | AvgKernel = 0.000559 ms/sim | Checksum = 104578610.8164
+Season 2 | N =  10000 | Gen = 4789.90 ms | H2D = 55.31 ms | Kernel = 5.5298 ms | D2H = 0.0378 ms | Total = 61.85 ms | AvgKernel = 0.000553 ms/sim | Checksum = 88071278.6631
+Season 3 | N =  10000 | Gen = 4781.28 ms | H2D = 36.56 ms | Kernel = 5.4580 ms | D2H = 0.0263 ms | Total = 42.97 ms | AvgKernel = 0.000546 ms/sim | Checksum = 116844897.8828
+---------------------------------------------------------------
+Season 0 | N =  15000 | Gen = 7197.04 ms | H2D = 62.90 ms | Kernel = 5.4963 ms | D2H = 0.0412 ms | Total = 69.43 ms | AvgKernel = 0.000366 ms/sim | Checksum = 139761205.9307
+Season 1 | N =  15000 | Gen = 7195.72 ms | H2D = 53.88 ms | Kernel = 5.5807 ms | D2H = 0.0310 ms | Total = 60.50 ms | AvgKernel = 0.000372 ms/sim | Checksum = 156864444.6406
+Season 2 | N =  15000 | Gen = 7165.38 ms | H2D = 44.27 ms | Kernel = 5.5063 ms | D2H = 0.0315 ms | Total = 52.20 ms | AvgKernel = 0.000367 ms/sim | Checksum = 132109456.5723
+Season 3 | N =  15000 | Gen = 7207.04 ms | H2D = 45.72 ms | Kernel = 5.4715 ms | D2H = 0.0414 ms | Total = 52.29 ms | AvgKernel = 0.000365 ms/sim | Checksum = 175265048.8486
+---------------------------------------------------------------
+Season 0 | N =  20000 | Gen = 9654.64 ms | H2D = 60.06 ms | Kernel = 5.5575 ms | D2H = 0.0334 ms | Total = 66.64 ms | AvgKernel = 0.000278 ms/sim | Checksum = 186347044.1182
+Season 1 | N =  20000 | Gen = 9624.58 ms | H2D = 93.44 ms | Kernel = 5.6609 ms | D2H = 0.0462 ms | Total = 100.26 ms | AvgKernel = 0.000283 ms/sim | Checksum = 209154270.1982
+Season 2 | N =  20000 | Gen = 9627.67 ms | H2D = 90.26 ms | Kernel = 4.8340 ms | D2H = 0.0456 ms | Total = 96.23 ms | AvgKernel = 0.000242 ms/sim | Checksum = 176147029.9316
+Season 3 | N =  20000 | Gen = 9623.06 ms | H2D = 78.22 ms | Kernel = 5.5192 ms | D2H = 0.0404 ms | Total = 84.83 ms | AvgKernel = 0.000276 ms/sim | Checksum = 233688151.1338
+---------------------------------------------------------------
+Season 0 | N =  25000 | Gen = 12087.17 ms | H2D = 109.42 ms | Kernel = 5.5007 ms | D2H = 0.0555 ms | Total = 116.13 ms | AvgKernel = 0.000220 ms/sim | Checksum = 232932038.5322
+Season 1 | N =  25000 | Gen = 12087.63 ms | H2D = 108.23 ms | Kernel = 5.5744 ms | D2H = 0.0365 ms | Total = 114.99 ms | AvgKernel = 0.000223 ms/sim | Checksum = 261442533.3760
+Season 2 | N =  25000 | Gen = 12085.57 ms | H2D = 109.38 ms | Kernel = 5.4935 ms | D2H = 0.0360 ms | Total = 116.05 ms | AvgKernel = 0.000220 ms/sim | Checksum = 220183569.0771
+Season 3 | N =  25000 | Gen = 12083.02 ms | H2D = 72.15 ms | Kernel = 4.9053 ms | D2H = 0.0343 ms | Total = 78.25 ms | AvgKernel = 0.000196 ms/sim | Checksum = 292112660.1670
+---------------------------------------------------------------
+Overall wall-clock time: 148.52 s
+Finished!

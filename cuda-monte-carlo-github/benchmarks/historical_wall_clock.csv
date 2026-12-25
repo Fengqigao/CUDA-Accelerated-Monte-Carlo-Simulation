@@ -1,0 +1,3 @@
+variant,timed_trajectories,wall_clock_s
+baseline,300000,224.63
+optimized,300000,148.52
