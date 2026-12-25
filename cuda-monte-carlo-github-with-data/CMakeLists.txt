@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.18)
+# Original target: A100. Override via -DCMAKE_CUDA_ARCHITECTURES=<arch>.
+if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES 80)
+endif()
+project(cuda_monte_carlo LANGUAGES CXX CUDA)
+set(CMAKE_CUDA_STANDARD 14)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+foreach(variant baseline optimized)
+    add_executable(cuda_${variant} cuda/${variant}/microgrid_simulation.cu)
+    target_compile_options(cuda_${variant} PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-O3>)
+endforeach()
